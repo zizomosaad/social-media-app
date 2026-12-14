@@ -16,7 +16,7 @@ import os
 
 
 env = environ.Env()
-env.read_env(os.path.join(os.path.dirname(__file__), "../../.env"))
+env.read_env(os.path.join(os.path.dirname(__file__), "../../../.env"))
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,9 +29,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env("DJANGO_DEBUG", "true").lower() == "true"
+DEBUG = env.bool("DJANGO_DEBUG", default=True)
 
-ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS", "localhost").split(",")
+ALLOWED_HOSTS = [host.strip() for host in env("DJANGO_ALLOWED_HOSTS", "localhost").split(",")]
 
 
 # Application definition
@@ -146,12 +146,16 @@ CORS_ALLOWED_ORIGINS = env(
 CORS_ALLOW_CREDENTIALS = True
 
 
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SAMESITE = "Lax"
+
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_TRUSTED_ORIGINS = env(
     "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000"
 ).split(",")
-
 CSRF_COOKIE_HTTPONLY = False
-
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
-
-SESSION_EXPIRE_AT_BROWSER_CLOSE = False
